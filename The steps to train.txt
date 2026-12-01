@@ -1,0 +1,170 @@
+1.
+we import all the lib
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import warnings
+warnings.filterwarnings("ignore")
+
+2.
+To load our dataset
+df = pd.read_csv("daily_price.csv")   
+df.tail()
+
+3.
+Check out the null values
+
+df.isnull().sum()
+
+4.
+To run a for loop to display the first or last particular values
+
+for i in ["Min Price","Max Price"]:
+    print(i,":",df[i].unique())
+    print("="*60)
+
+5.
+Using some statistics coding to display our dataset in graph
+
+sns.scatterplot(x="Min Price",y="Max Price",color="blue",data=df)
+plt.title("Min Price vs Max Price")
+plt.show()
+
+6.
+Use this code to show dataset
+
+df.head()
+
+7.This is another graph to showout
+
+sns.scatterplot(x="Min Price",y="Max Price",hue="Grade",color="blue",data=df)
+plt.title("Min Price vs Max Price")
+plt.show()
+
+8.
+
+sns.scatterplot(x="Min Price",y="Max Price",hue="Grade",color="blue",data=df)
+plt.title("Min Price vs Max Price")
+plt.show()
+
+9.
+To figurout the solution
+
+plt.figure(figsize=(15,10))
+for i,col in enumerate(["Min Price","Max Price","Grade"]):
+    plt.subplot(3,1,i+1)
+    sns.boxplot(x=col,data=df)
+    plt.title(f"Boxplot of {col}")
+plt.tight_layout()
+plt.show()
+
+10.
+To train a model using sklearn platform
+
+from sklearn.model_selection import train_test_split
+
+
+x= df.drop("Grade",axis=1)
+y= df["Grade"]
+
+x_train,x_test,y_train,y_test=train_test_split(x,y,test_size=0.25,random_state=42)
+print(f"x_train shape: {x_train.shape}")
+print(f"x_test shape: {x_test.shape}")
+print(f"y_train shape: {y_train.shape}")
+
+11.
+To encode the all programs
+
+from sklearn.preprocessing import LabelEncoder
+
+# Recreate the full dataset for encoding
+x_full = df.drop("Grade",axis=1)
+y_full = df["Grade"]
+
+# Encode all categorical columns on the full dataset first
+le_dict = {}
+categorical_cols = x_full.select_dtypes(include='object').columns
+
+for col in categorical_cols:
+    le = LabelEncoder()
+    x_full[col] = le.fit_transform(x_full[col])
+    le_dict[col] = le
+
+# Now split the encoded data
+x_train, x_test, y_train, y_test = train_test_split(x_full, y_full, test_size=0.25, random_state=42)
+
+# Encode target variable
+le_target = LabelEncoder()
+y_train = le_target.fit_transform(y_train)
+y_test = le_target.transform(y_test)
+
+print("All columns encoded successfully")
+print("x_train shape:", x_train.shape)
+print("x_test shape:", x_test.shape)
+
+
+12.
+To show
+
+x_train.head()
+
+13.
+To implements the models
+
+from sklearn.linear_model import LinearRegression ,Ridge,Lasso, ElasticNet
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier
+
+14.
+Implement the error section
+from sklearn.metrics import mean_squared_error, r2_score, mean_absolute_error
+
+15.
+To some changes
+
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, confusion_matrix
+
+def calculate_metrics(true, predicted):
+    accuracy = accuracy_score(true, predicted)
+    precision = precision_score(true, predicted, average='weighted', zero_division=0)
+    recall = recall_score(true, predicted, average='weighted', zero_division=0)
+    f1 = f1_score(true, predicted, average='weighted', zero_division=0)
+    
+    return accuracy, precision, recall, f1
+
+16.
+The final Extensions
+
+models = {
+    "K-Nearest Neighbors": KNeighborsClassifier(),
+    "Decision Tree": DecisionTreeClassifier(),
+    "Random Forest": RandomForestClassifier()
+}
+
+17.
+
+The final step to train our complete model for my first ml product
+
+
+for i in range(len(list(models))):
+    model = list(models.values())[i]
+    model.fit(x_train,y_train)
+
+    y_train_pred = model.predict(x_train)
+    y_test_pred = model.predict(x_test)
+
+    model_train_acc, model_train_prec, model_train_rec, model_train_f1 = calculate_metrics(y_train, y_train_pred)
+    model_test_acc, model_test_prec, model_test_rec, model_test_f1 = calculate_metrics(y_test, y_test_pred)
+
+    print(f"\nModel: {list(models.keys())[i]}")
+    print(f"Train Accuracy: {model_train_acc:.4f}")
+    print(f"Train Precision: {model_train_prec:.4f}")
+    print(f"Train Recall: {model_train_rec:.4f}")
+    print(f"Train F1 Score: {model_train_f1:.4f}")
+    print(f"\nTest Accuracy: {model_test_acc:.4f}")
+    print(f"Test Precision: {model_test_prec:.4f}")
+    print(f"Test Recall: {model_test_rec:.4f}")
+    print(f"Test F1 Score: {model_test_f1:.4f}")
+    print("="*60)
